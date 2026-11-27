@@ -4,4 +4,5 @@ dist/
 .check-logs/
 dump.rdb
 data/
+.DS_Store
 

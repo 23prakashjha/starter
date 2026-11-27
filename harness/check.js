@@ -79,8 +79,10 @@ function startInstance(manifest, index) {
   fs.mkdirSync(LOG_DIR, { recursive: true });
   const log = fs.openSync(path.join(LOG_DIR, 'instance-' + (index + 1) + '.log'), 'a');
   const env = Object.assign({}, DEFAULT_ENV, process.env, { PORT: String(port), NODE_ENV: process.env.NODE_ENV || 'production' });
-  const sh = process.platform === 'win32' && fs.existsSync('C:\\Program Files\\Git\\bin\\sh.exe') ? 'C:\\Program Files\\Git\\bin\\sh.exe' : 'sh';
-  const child = spawn(sh, ['-c', manifest.start], { cwd: ROOT, env, detached: process.platform !== 'win32', stdio: ['ignore', log, log] });
+  const isWin = process.platform === 'win32';
+  const child = isWin
+    ? spawn('cmd.exe', ['/c', manifest.start], { cwd: ROOT, env, detached: false, stdio: ['ignore', log, log] })
+    : spawn('sh', ['-c', manifest.start], { cwd: ROOT, env, detached: true, stdio: ['ignore', log, log] });
   const inst = instances[index] || (instances[index] = { port });
   inst.child = child;
   inst.alive = true;
@@ -95,15 +97,15 @@ function killInstance(index) {
   if (!inst || !inst.child) return;
   inst.alive = false;
   try {
-    process.kill(-inst.child.pid, 'SIGKILL'); // the whole process group, no warning
+    if (process.platform === 'win32') {
+      const { spawnSync } = require('child_process');
+      spawnSync('taskkill', ['/F', '/T', '/PID', String(inst.child.pid)]);
+    } else {
+      process.kill(-inst.child.pid, 'SIGKILL');
+    }
   } catch (e) {
     try {
-      if (process.platform === 'win32') {
-        const { spawnSync } = require('child_process');
-        spawnSync('taskkill', ['/F', '/T', '/PID', String(inst.child.pid)]);
-      } else {
-        process.kill(inst.child.pid, 'SIGKILL');
-      }
+      process.kill(inst.child.pid, 'SIGKILL');
     } catch {}
   }
 }

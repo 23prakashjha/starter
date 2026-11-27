@@ -4,7 +4,7 @@
 Switchboard is built as a production-grade, highly available MERN stack application designed to survive network chaos, process crashes, and horizontal scaling across multiple instances.
 
 ## Architecture
-- **Backend**: Express + TypeScript on Node.js 22+.
+- **Backend**: Express + JavaScript on Node.js 22+.
 - **Database**: MongoDB for persistent document storage (conversations, messages, audit logs, sessions, notes).
 - **Cache & Message Broker**: Redis for distributed rate-limiting (token bucket per workspace), PubSub WebSocket broadcasting across multiple instances, and atomic sequence generation.
 - **Frontend**: React 19 + Vite 8 + Tailwind CSS v4 + Lucide Icons for a responsive, modern, shared team inbox.
