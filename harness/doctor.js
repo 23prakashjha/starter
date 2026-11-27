@@ -104,7 +104,7 @@ async function main() {
   for (const [state, name, detail] of rows) console.log(state.padEnd(5) + name.padEnd(width + 2) + (detail ? '-> ' + detail : ''));
   const failed = rows.filter((r) => r[0] === 'FAIL').length;
   console.log(failed ? '\n' + failed + ' thing(s) to fix.' : '\nReady.');
-  process.exit(failed ? 1 : 0);
+  process.exitCode = failed ? 1 : 0;
 }
 
 main();

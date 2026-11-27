@@ -449,8 +449,8 @@ export function App() {
       </div>);
     }
     if (!currentUser) {
-        return (<div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 text-white">
-        <div className="w-full max-w-md rounded-2xl border border-slate-700/60 bg-slate-800/80 p-8 shadow-2xl backdrop-blur-xl">
+        return (<div className="login-screen flex min-h-screen items-center justify-center p-6 text-white">
+        <div className="login-card w-full max-w-md rounded-2xl border p-8">
           <div className="mb-6 flex items-center justify-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-500 shadow-lg shadow-indigo-500/30">
               <Inbox className="h-6 w-6 text-white"/>
@@ -467,7 +467,7 @@ export function App() {
 
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Select Test User (Mock IdP):</p>
-            {TEST_USERS.map((u) => (<button key={u.sub} onClick={() => handleDirectLogin(u.sub)} className="group flex w-full items-center justify-between rounded-xl border border-slate-700 bg-slate-700/40 p-3.5 text-left transition hover:border-indigo-500 hover:bg-indigo-600/20 active:scale-[0.98]">
+            {TEST_USERS.map((u) => (<button key={u.sub} onClick={() => handleDirectLogin(u.sub)} className="login-user group flex w-full items-center justify-between rounded-xl border p-3.5 text-left active:scale-[0.98]">
                 <div>
                   <div className="font-semibold text-slate-200 group-hover:text-indigo-300">{u.name}</div>
                   <div className="text-xs text-slate-400">{u.email} · <span className="text-indigo-400">{u.role}</span></div>
@@ -484,7 +484,7 @@ export function App() {
         </div>
       </div>);
     }
-    return (<div className={`flex h-screen flex-col overflow-hidden ${darkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-slate-100 text-slate-900'}`}>
+    return (<div className={`app-frame flex h-screen flex-col overflow-hidden ${darkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-slate-100 text-slate-900'}`}>
       {/* Action Notification Toast */}
       {actionNotification && (<div className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-2xl border border-slate-700 animate-in fade-in slide-in-from-top-4 duration-200">
           <Sparkles className="h-4 w-4 text-indigo-400"/>
@@ -492,7 +492,7 @@ export function App() {
         </div>)}
 
       {/* TOP NAVIGATION BAR */}
-      <header className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900 z-20">
+      <header className="app-header flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900 z-20">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/20">
             <Inbox className="h-5 w-5"/>
@@ -568,11 +568,11 @@ export function App() {
       </div>
 
       {/* MAIN 3-COLUMN WORKSPACE */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="app-workspace flex flex-1 overflow-hidden">
         {/* COLUMN 1: CONVERSATIONS SIDEBAR */}
-        <aside className={`w-full md:w-80 lg:w-96 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 ${mobileTab === 'list' ? 'flex' : 'hidden md:flex'}`}>
+        <aside className={`conversation-sidebar w-full md:w-80 lg:w-96 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 ${mobileTab === 'list' ? 'flex' : 'hidden md:flex'}`}>
           {/* Search & Filter Header */}
-          <div className="p-3 border-b border-slate-200 dark:border-slate-800 space-y-2.5">
+          <div className="conversation-toolbar border-b border-slate-200 dark:border-slate-800 space-y-2.5">
             <div className="relative">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400"/>
               <input type="text" placeholder="Search phone or text..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:focus:border-indigo-400"/>
@@ -589,7 +589,7 @@ export function App() {
           </div>
 
           {/* Conversation List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60">
+          <div className="conversation-list flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60">
             {filteredConversations.length === 0 ? (<div className="flex flex-col items-center justify-center p-8 text-center text-slate-400">
                 <MessageSquare className="h-8 w-8 mb-2 stroke-1"/>
                 <p className="text-sm font-medium">No conversations found</p>
@@ -601,8 +601,8 @@ export function App() {
             return (<button key={conv.contact} onClick={() => {
                     setSelectedContact(conv.contact);
                     setMobileTab('chat');
-                }} className={`flex w-full items-start gap-3 p-3.5 text-left transition ${isSelected
-                    ? 'bg-indigo-50/70 border-l-4 border-indigo-600 dark:bg-indigo-950/30 dark:border-indigo-500'
+                }} className={`conversation-row flex w-full items-start gap-3 p-3.5 text-left transition ${isSelected
+                    ? 'conversation-row-selected bg-indigo-50/70 border-l-4 border-indigo-600 dark:bg-indigo-950/30 dark:border-indigo-500'
                     : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}`}>
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-lg dark:bg-slate-800 shadow-sm">
                       {info.flag}
@@ -639,10 +639,10 @@ export function App() {
         </aside>
 
         {/* COLUMN 2: ACTIVE CONVERSATION THREAD */}
-        <main className={`flex-1 flex-col bg-slate-50 dark:bg-slate-950 ${mobileTab === 'chat' ? 'flex' : 'hidden md:flex'}`}>
+        <main className={`thread-panel flex-1 flex-col bg-slate-50 dark:bg-slate-950 ${mobileTab === 'chat' ? 'flex' : 'hidden md:flex'}`}>
           {selectedContact ? (<>
               {/* Thread Header */}
-              <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-5 dark:border-slate-800 dark:bg-slate-900">
+              <div className="thread-header flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-5 dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-xl dark:bg-slate-800">
                     {formatContact(selectedContact).flag}
@@ -677,7 +677,7 @@ export function App() {
               </div>
 
               {/* Messages Timeline */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+              <div className="message-timeline flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
                 {loadingMessages ? (<div className="flex h-full items-center justify-center text-slate-400 text-xs">
                     Loading messages...
                   </div>) : messages.length === 0 ? (<div className="flex h-full flex-col items-center justify-center text-center text-slate-400">
@@ -705,7 +705,7 @@ export function App() {
                           </div>)}
 
                         <div className="flex flex-col space-y-1 max-w-[80%] sm:max-w-[70%]">
-                          <div className={`rounded-2xl px-4 py-2.5 text-sm shadow-sm ${isInbound
+                          <div className={`message-bubble rounded-2xl px-4 py-2.5 text-sm shadow-sm ${isInbound
                         ? 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-xs dark:bg-slate-900 dark:text-slate-100 dark:border-slate-800'
                         : 'bg-gradient-to-tr from-indigo-600 to-indigo-500 text-white rounded-br-xs'}`}>
                             <p className="whitespace-pre-wrap leading-relaxed">{msg.text}</p>
@@ -732,7 +732,7 @@ export function App() {
               </div>
 
               {/* Message Composer */}
-              <div className="border-t border-slate-200 bg-white p-3 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
+              <div className="message-composer border-t border-slate-200 bg-white p-3 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
                 {/* Composer Mode & Quick Replies */}
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <div className="flex rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800 text-xs">
@@ -785,12 +785,12 @@ export function App() {
         </main>
 
         {/* COLUMN 3: CONTACT DETAILS & REALTIME EVENTS AUDIT */}
-        <aside className={`w-full md:w-72 lg:w-80 flex-col border-l border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 overflow-y-auto ${mobileTab === 'details' ? 'flex' : 'hidden lg:flex'}`}>
+        <aside className={`details-sidebar w-full md:w-72 lg:w-80 flex-col border-l border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 overflow-y-auto ${mobileTab === 'details' ? 'flex' : 'hidden lg:flex'}`}>
           {selectedContact ? (<div className="p-4 space-y-5">
               {/* Contact Card */}
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Customer Information</h3>
-                <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 space-y-3">
+                <div className="contact-card rounded-xl border border-slate-200 p-4 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 space-y-3">
                   <div className="flex items-center gap-3">
                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700 text-2xl">
                       {formatContact(selectedContact).flag}
@@ -833,7 +833,7 @@ export function App() {
                   <span className="text-[10px] text-slate-400 font-mono">seq #{lastSeqRef.current}</span>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-slate-900 p-3 text-[11px] font-mono text-slate-300 dark:border-slate-800 max-h-56 overflow-y-auto space-y-2">
+                <div className="event-feed rounded-xl border border-slate-200 bg-slate-900 p-3 text-[11px] font-mono text-slate-300 dark:border-slate-800 max-h-56 overflow-y-auto space-y-2">
                   {wsEvents.length === 0 ? (<div className="text-slate-500 text-center py-4">Listening for WebSocket frames...</div>) : (wsEvents.map((evt, idx) => (<div key={idx} className="border-b border-slate-800 pb-1.5 last:border-0 last:pb-0">
                         <div className="flex justify-between text-indigo-400">
                           <span>seq: {evt.seq}</span>
