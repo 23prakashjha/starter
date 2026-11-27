@@ -1,5 +1,8 @@
 # Protocol: End-to-End Encrypted Team Notes
 
+> **Draft only.** This protocol is not implemented. Notes currently travel to
+> and from the server as plaintext and are stored unencrypted.
+
 ## Purpose
 Allows support agents within a workspace to write internal notes on customer conversations that the server stores and relays, but cannot decrypt.
 

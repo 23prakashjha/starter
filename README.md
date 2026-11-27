@@ -11,9 +11,9 @@ Redis supports sessions, rate limiting, WebSocket sequence numbers, and
 cross-instance event delivery.
 
 > **Current limitations:** Team notes are stored and broadcast as plaintext;
-> they are not end-to-end encrypted. WebSocket reconnect/live delivery still
-> needs validation and hardening. The billing and Elasticsearch integrations
-> are not implemented in the app.
+> they are not end-to-end encrypted. The local grader validated the documented
+> live/replay scenarios, but the browser does not yet implement robust automatic
+> reconnect and race recovery. Billing and Elasticsearch are not implemented.
 
 ## Architecture
 
@@ -280,12 +280,12 @@ npm run report                 # Show Pigeon's observed traffic
 uses port `4000`. It resets application and Pigeon test data. Save any local
 test data you need first.
 
-In the last successful targeted harness runs, before the recent database
-initialization and login-flow fixes, Level 1 scored 24/24 and Level 2 scored
-14/14. Level 3 and Level 5 were incomplete: inbound/final-status and WebSocket
-live/replay checks failed. The fixes have not yet been followed by a complete
-passing run of all levels. Do not treat an old `CHECK_REPORT.json` as proof
-that the full suite currently passes.
+`CHECK_REPORT.json` records a full local run scoring 75/75 across Levels 1, 2,
+3, and 5 (finished 2026-11-27). The report does not include Level 4, which is
+reviewed separately and is not part of the local full-check command. The only
+application changes since that run were frontend styling; the backend tested
+by the report has not changed. The full check resets application and Pigeon
+test data, so preserve anything needed before running it again.
 
 ## Known gaps and recommended next updates
 

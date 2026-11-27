@@ -1,35 +1,30 @@
-# Decisions and Architecture Notes
+# Decisions
 
-## Overview
-Switchboard is built as a production-grade, highly available MERN stack application designed to survive network chaos, process crashes, and horizontal scaling across multiple instances.
+## What I built
 
-## Architecture
-- **Backend**: Express + JavaScript on Node.js 22+.
-- **Database**: MongoDB for persistent document storage (conversations, messages, audit logs, sessions, notes).
-- **Cache & Message Broker**: Redis for distributed rate-limiting (token bucket per workspace), PubSub WebSocket broadcasting across multiple instances, and atomic sequence generation.
-- **Frontend**: React 19 + Vite 8 + Tailwind CSS v4 + Lucide Icons for a responsive, modern, shared team inbox.
+Switchboard is a JavaScript application with a React/Vite inbox and an Express
+API. MongoDB stores conversations and messages; Redis provides distributed
+session/rate-limit state and WebSocket coordination. The webhook path verifies
+Pigeon's signature and timestamp, deduplicates events, and updates message
+status. Replies are queued in MongoDB and sent by an outbox worker. Conversation
+claims use atomic database updates. WebSockets are workspace-authorized and
+support sequence-based replay.
 
-## Key Design Decisions
+## What I cut and assumed
 
-### 1. Inbound Webhook Safety & Idempotency
-- **HMAC-SHA256 Verification**: Request signatures (`x-pigeon-signature: t=<unix>,v1=<hex>`) are verified against the raw request body Buffer.
-- **Replay Protection**: Timestamps older than 5 minutes (300 seconds) or in the future are rejected with HTTP 401.
-- **Idempotency**: Webhook events are checked against the `processed_events` collection by `event_id` and unique indexes on `{ workspace, message_id }` and `{ workspace, client_ref }`.
-- **Status Monotonicity**: Delivery status updates follow strict priority order (`queued: 0, accepted: 1, sent: 2, delivered: 3, failed: 3`). A `delivered` status is never downgraded if an out-of-order `sent` webhook arrives later.
+I kept the supplied harness and mock services because the start scripts and
+grader depend on them. I did not implement billing or Elasticsearch search.
+The inbox search covers contacts and the latest preview, not full message
+history. Close/reopen exists in the API but is not exposed in the UI. I assumed
+the mock IdP and provider secrets are development-only; this is not configured
+for production identity or deployment.
 
-### 2. Outbound Replies & Outbox Worker
-- **At-Least-Once to Exactly-Once**: `POST /__grader/reply` and agent replies store the message with status `queued` in MongoDB and answer `202 Accepted` immediately.
-- **Distributed Token Bucket Rate Limiting**: Redis tracks per-workspace token buckets (capacity 8, refill 4/second).
-- **Retry-After Compliance**: When Pigeon returns `429`, the `Retry-After` header is stored in Redis key `pigeon_cooloff:<workspace>`, blocking further requests until the window passes.
-- **Outage Backoff**: If Pigeon answers `503`, the worker applies exponential backoff to avoid request floods during an outage.
-- **Crash Recovery & Instance Failover**: When an instance claims a message, it sets `status: in_flight` and `locked_at`. If the instance is killed (`kill -9`), any message locked for over 5 seconds is reclaimed by other surviving instances and delivered.
+## Known limitations
 
-### 3. Real-Time WebSockets
-- **Workspace Isolation**: WebSocket connections (`/ws?workspace=<id>`) require valid OpenID Connect sessions and workspace membership.
-- **Strictly Increasing Sequence Numbers**: Sequence numbers (`seq`) are generated atomically via Redis `INCR ws_seq:<workspace>`.
-- **Replay on Reconnection**: When reconnecting with `?after=<seq>`, all historical frames with `seq > after` are replayed from MongoDB `ws_events` before resuming live frames.
-- **Multi-Instance Pub/Sub**: Redis Pub/Sub channels broadcast frames across all server instances.
-
-### 4. Frontend User Experience
-- Built with Tailwind CSS v4 and responsive flex/grid layouts.
-- Supports light/dark mode, contact search, assignment filters ("All", "Assigned to Me", "Unassigned"), canned responses, internal team notes, and live event inspection.
+Notes are plaintext in MongoDB and WebSocket frames; `PROTOCOL.md` is a proposal
+only, not implemented encryption. The current authentication callback decodes
+the mock ID token but does not validate its signature with JWKS. The browser
+does not yet implement automatic reconnect/backoff or fully handle live/replay
+races. Local `CHECK_REPORT.json` records 75/75 for Levels 1, 2, 3, and 5; Level
+4 is a separate written review and is not covered by that score. The full check
+resets application and Pigeon test data.
